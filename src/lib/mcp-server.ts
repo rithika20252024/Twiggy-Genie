@@ -3,11 +3,13 @@ import { z } from "zod";
 import {
   addToCart,
   cancelOrder,
+  clearCart,
   getMenu,
   placeOrder,
   previewOrder,
   searchRestaurants,
   trackOrder,
+  updateCartItem,
   viewCart,
 } from "./commerce";
 import { UserProfile } from "./types";
@@ -192,6 +194,40 @@ export function createTwiggyMcpServer(user: UserProfile): McpServer {
     async (args) => {
       const res = cancelOrder(user, args.order_id);
       return jsonResult(res, "error" in res);
+    }
+  );
+
+  server.registerTool(
+    "update_cart_item",
+    {
+      title: "Update Cart Item Quantity",
+      description:
+        "Update the quantity of an item already in the cart (set to 0 to remove it). Use for 'make it two', 'remove the X' requests.",
+      inputSchema: {
+        dish_id: z.string().describe("Dish ID of the item to update"),
+        quantity: z
+          .number()
+          .int()
+          .min(0)
+          .describe("New quantity (0 removes the item from cart)"),
+      },
+    },
+    async (args) => {
+      const res = updateCartItem(user, args.dish_id, args.quantity);
+      return jsonResult(res, "error" in res);
+    }
+  );
+
+  server.registerTool(
+    "clear_cart",
+    {
+      title: "Clear Cart",
+      description: "Remove all items from the user's cart.",
+      inputSchema: {},
+    },
+    async () => {
+      clearCart(user.id);
+      return jsonResult({ cart: viewCart(user) });
     }
   );
 

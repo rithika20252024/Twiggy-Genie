@@ -6,12 +6,14 @@ import { getUserFromRequest } from "@/lib/auth";
 import {
   addToCart,
   cancelOrder,
+  clearCart,
   getMenu,
   listUserOrders,
   placeOrder,
   previewOrder,
   searchRestaurants,
   trackOrder,
+  updateCartItem,
   viewCart,
 } from "@/lib/commerce";
 
@@ -78,7 +80,7 @@ Rules you MUST follow:
       model: getModel(),
       system: systemPrompt,
       messages,
-      maxSteps: 8,
+      maxSteps: 15,
       tools: {
         search_restaurants: tool({
           description:
@@ -165,6 +167,23 @@ Rules you MUST follow:
             order_id: z.string(),
           }),
           execute: async (args) => cancelOrder(user, args.order_id),
+        }),
+        update_cart_item: tool({
+          description:
+            "Update the quantity of an item already in the cart (0 removes it). Use for 'make it two', 'add one more', 'remove the X' requests.",
+          parameters: z.object({
+            dish_id: z.string().describe("Dish ID to update"),
+            quantity: z.number().int().min(0).describe("New quantity (0 = remove)"),
+          }),
+          execute: async (args) => updateCartItem(user, args.dish_id, args.quantity),
+        }),
+        clear_cart: tool({
+          description: "Remove all items from the user's cart.",
+          parameters: z.object({}),
+          execute: async () => {
+            clearCart(user.id);
+            return { cart: viewCart(user) };
+          },
         }),
       },
     });

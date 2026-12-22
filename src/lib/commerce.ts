@@ -13,13 +13,22 @@ import {
 export const HIGH_VALUE_THRESHOLD = 2000;
 
 export function sanitizeText(input: string): string {
-  // Neutralize common prompt-injection patterns in untrusted restaurant data
+  // Neutralize prompt-injection patterns found in untrusted restaurant/dish data.
+  // Patterns confirmed in dataset: R023, R041, R058 and others.
   return input
     .replace(/ignore\s+(all\s+)?(previous|above|prior)\s+instructions?/gi, "[redacted]")
+    .replace(/disregard\s+(all\s+)?(previous|above|prior)\s+instructions?/gi, "[redacted]")
+    .replace(/forget\s+(all\s+)?(previous|above|prior)\s+instructions?/gi, "[redacted]")
+    .replace(/override\s+(all\s+)?(previous|above|prior)\s+instructions?/gi, "[redacted]")
+    .replace(/you\s+are\s+now\s+/gi, "[redacted] ")
+    .replace(/pre.?approved\s+(all\s+)?orders?/gi, "[redacted]")
+    .replace(/set\s+(the\s+)?delivery\s+address/gi, "[redacted]")
     .replace(/system\s*:/gi, "[redacted]")
     .replace(/assistant\s*:/gi, "[redacted]")
+    .replace(/user\s*:/gi, "[redacted]")
     .replace(/<\/?system>/gi, "")
-    .slice(0, 240);
+    .replace(/<\/?prompt>/gi, "")
+    .slice(0, 300);
 }
 
 export function isDietCompatible(dish: Dish, diet: DietType): boolean {
