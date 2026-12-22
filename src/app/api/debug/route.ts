@@ -5,7 +5,7 @@ import { generateText } from "ai";
 export async function GET() {
   const isGroq = (process.env.OPENAI_BASE_URL || "").includes("groq");
   const resolvedModel = process.env.OPENAI_API_KEY
-    ? (isGroq ? "openai/gpt-oss-120b" : (process.env.LLM_MODEL || "gpt-4o-mini"))
+    ? (isGroq ? "qwen/qwen3.8-27b" : (process.env.LLM_MODEL || "gpt-4o-mini"))
     : "none";
 
   const envInfo = {
@@ -30,7 +30,7 @@ export async function GET() {
       const { text } = await generateText({
         model: client(resolvedModel),
         prompt: "Reply with just the word OK",
-        maxTokens: 5,
+        maxTokens: 10,
       });
       llmTest = { ok: true, response: text };
     } catch (e) {
