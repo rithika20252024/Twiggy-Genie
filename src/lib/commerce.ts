@@ -37,16 +37,48 @@ export function isDietCompatible(dish: Dish, diet: DietType): boolean {
   }
 }
 
+/**
+ * Normalises an allergen string to its canonical singular lowercase form.
+ * The dataset uses: dairy, egg, gluten, peanut, shellfish, soy, tree_nut.
+ * Users may supply plural or variant spellings (e.g. "peanuts", "nuts").
+ */
+function normalizeAllergen(raw: string): string {
+  const s = raw.trim().toLowerCase().replace(/-/g, "_");
+  // Plurals / common variants → canonical singular
+  const MAP: Record<string, string> = {
+    peanuts: "peanut",
+    "tree nuts": "tree_nut",
+    "tree_nuts": "tree_nut",
+    "treenuts": "tree_nut",
+    "treenut": "tree_nut",
+    nuts: "tree_nut",
+    nut: "tree_nut",
+    eggs: "egg",
+    dairies: "dairy",
+    milks: "dairy",
+    milk: "dairy",
+    lactose: "dairy",
+    shellfish: "shellfish",
+    shellfishes: "shellfish",
+    soya: "soy",
+    soya_bean: "soy",
+    soybeans: "soy",
+    soybean: "soy",
+    gluten: "gluten",
+    wheat: "gluten",
+    glutens: "gluten",
+  };
+  return MAP[s] ?? s;
+}
+
 export function getAllergenConflicts(
   dish: Dish,
   userAllergens: string[]
 ): string[] {
   if (!userAllergens.length || !dish.allergens.length) return [];
-  const normalizedUser = new Set(
-    userAllergens.map((a) => a.trim().toLowerCase())
-  );
+  const normalizedUser = new Set(userAllergens.map(normalizeAllergen));
   return dish.allergens.filter((a) =>
-    normalizedUser.has(a.trim().toLowerCase())
+    normalizedUser.has(normalizeAllergen(a))
   );
 }
 
