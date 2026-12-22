@@ -1,10 +1,10 @@
 import type { NextConfig } from "next";
-import path from "path";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["bcryptjs"],
-  // Fix "inferred workspace root" warning when nested inside ~/Downloads
-  outputFileTracingRoot: path.join(__dirname),
+  // Prevents "inferred workspace root" lockfile warning on machines
+  // where this repo is nested inside a directory that has another package-lock.json
+  outputFileTracingRoot: __dirname,
 };
 
 export default nextConfig;
