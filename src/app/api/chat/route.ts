@@ -91,6 +91,9 @@ Rules you MUST follow:
       system: systemPrompt,
       messages,
       maxSteps: 15,
+      onError: ({ error }) => {
+        console.error("[chat/route] streamText error:", error);
+      },
       tools: {
         search_restaurants: tool({
           description:
