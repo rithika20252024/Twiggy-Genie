@@ -23,7 +23,11 @@ function getModel() {
       apiKey: process.env.OPENAI_API_KEY,
       baseURL: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
     });
-    const model = process.env.LLM_MODEL || "gpt-4o-mini";
+    // If pointing at Groq, use a Groq model regardless of LLM_MODEL env var
+    const isGroq = (process.env.OPENAI_BASE_URL || "").includes("groq");
+    const model = isGroq
+      ? "openai/gpt-oss-120b"
+      : (process.env.LLM_MODEL || "gpt-4o-mini");
     return client(model);
   }
 
