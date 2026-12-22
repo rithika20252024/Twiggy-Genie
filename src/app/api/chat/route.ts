@@ -1,4 +1,3 @@
-import { google } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, tool } from "ai";
 import { z } from "zod";
@@ -18,19 +17,26 @@ import {
 } from "@/lib/commerce";
 
 function getModel() {
-  const modelName = process.env.LLM_MODEL || "gemini-2.5-flash";
-  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return google(modelName);
-  }
+  // Groq / OpenRouter / any OpenAI-compatible endpoint
   if (process.env.OPENAI_API_KEY) {
-    const openai = createOpenAI({
+    const client = createOpenAI({
       apiKey: process.env.OPENAI_API_KEY,
-      baseURL: process.env.OPENAI_BASE_URL || undefined,
+      baseURL: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
     });
-    return openai(modelName);
+    const model = process.env.LLM_MODEL || "gpt-4o-mini";
+    return client(model);
   }
+
+  // Google Gemini via AI Studio (key must start with AIza)
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY?.startsWith("AIza")) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { google } = require("@ai-sdk/google");
+    const model = process.env.LLM_MODEL || "gemini-2.0-flash";
+    return google(model);
+  }
+
   throw new Error(
-    "No LLM API key configured. Set GOOGLE_GENERATIVE_AI_API_KEY or OPENAI_API_KEY in .env."
+    "No valid LLM API key. Set OPENAI_API_KEY (Groq/OpenRouter/OpenAI) or a valid GOOGLE_GENERATIVE_AI_API_KEY (must start with AIza)."
   );
 }
 
