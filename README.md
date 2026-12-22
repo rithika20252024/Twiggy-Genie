@@ -1,5 +1,7 @@
 # Twiggy Genie — AI Food Ordering over MCP
 
+**Live:** https://twiggy-genie-rho-snowy.vercel.app
+
 Twiggy Genie is a full-stack food commerce platform, remote Streamable HTTP **MCP server** (`/mcp`), and streaming **Genie AI web agent** built with Next.js, TypeScript, Tailwind CSS, the official `@modelcontextprotocol/sdk`, and the Vercel AI SDK.
 
 ## Features Implemented
@@ -54,7 +56,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `OPENAI_BASE_URL` | No | Override base URL (e.g. OpenRouter) |
 | `LLM_MODEL` | No | Model name (default `gemini-2.5-flash`) |
 | `JWT_SECRET` | Yes | Secret for signing JWT tokens — use a 32+ char random string in production |
-| `NEXT_PUBLIC_APP_URL` | No | Full deployed URL (used by eval script) |
+| `APP_URL` | No | Full deployed URL (used by eval script only, never exposed to browser) |
 
 ## Test Logins
 
@@ -66,7 +68,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Getting an MCP Bearer Token
 
 ```bash
-curl -X POST https://<your-domain>/api/eval/token \
+curl -X POST https://twiggy-genie-rho-snowy.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}'
 # → {"token":"eyJ...","userId":"eval_..."}
